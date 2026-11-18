@@ -1,0 +1,43 @@
+<strings>
+    <string id="AppName">Kairos</string>
+    <string id="Settings">Kairos</string>
+    <string id="Theme">Theme</string>
+    <string id="ThemeGlass">Liquid glass (dark)</string>
+    <string id="ThemeMidnight">Midnight</string>
+    <string id="ThemeEmber">Ember</string>
+    <string id="ThemeMoss">Moss</string>
+    <string id="ThemeSand">Sand</string>
+    <string id="ThemePaper">Paper</string>
+    <string id="Accent">Accent color (hex RRGGBB, empty = theme color)</string>
+    <string id="Ring">Goal ring</string>
+    <string id="Slot1">Top</string>
+    <string id="Slot2">Above time</string>
+    <string id="Slot3">Left</string>
+    <string id="Slot4">Center</string>
+    <string id="Slot5">Right</string>
+    <string id="Slot6">Bottom</string>
+    <string id="LargeText">Large text</string>
+    <string id="Seconds">Show seconds</string>
+    <string id="StatusIcons">Status icons</string>
+    <string id="AodDate">Date in always-on mode</string>
+    <string id="None">None</string>
+    <string id="Date">Date</string>
+    <string id="Battery">Battery %</string>
+    <string id="BatteryDays">Battery days left</string>
+    <string id="Steps">Steps</string>
+    <string id="HeartRate">Heart rate</string>
+    <string id="BodyBattery">Body Battery</string>
+    <string id="Stress">Stress</string>
+    <string id="Calories">Calories</string>
+    <string id="Floors">Floors climbed</string>
+    <string id="ActiveMinutes">Intensity minutes (week)</string>
+    <string id="Distance">Distance</string>
+    <string id="Weather">Weather</string>
+    <string id="Sun">Next sunrise/sunset</string>
+    <string id="Notifications">Notifications</string>
+    <string id="Altitude">Altitude</string>
+    <string id="Units">Units</string>
+    <string id="UnitsDevice">Watch setting</string>
+    <string id="UnitsMetric">Metric (km, °C, m)</string>
+    <string id="UnitsImperial">Imperial (mi, °F, ft)</string>
+</strings>

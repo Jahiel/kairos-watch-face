@@ -1,0 +1,165 @@
+<!-- Generated layout; list values must match the order in source/Menu.mc (Opts.list) and source/Cfg.mc. -->
+<settings>
+    <setting propertyKey="@Properties.theme" title="@Strings.Theme">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ThemeGlass</listEntry>
+            <listEntry value="1">@Strings.ThemeMidnight</listEntry>
+            <listEntry value="2">@Strings.ThemeEmber</listEntry>
+            <listEntry value="3">@Strings.ThemeMoss</listEntry>
+            <listEntry value="4">@Strings.ThemeSand</listEntry>
+            <listEntry value="5">@Strings.ThemePaper</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.accent" title="@Strings.Accent">
+        <settingConfig type="alphaNumeric" maxLength="7"/>
+    </setting>
+    <setting propertyKey="@Properties.ring" title="@Strings.Ring">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.None</listEntry>
+            <listEntry value="1">@Strings.Steps</listEntry>
+            <listEntry value="2">@Strings.Battery</listEntry>
+            <listEntry value="3">@Strings.BodyBattery</listEntry>
+            <listEntry value="4">@Strings.ActiveMinutes</listEntry>
+            <listEntry value="5">@Strings.Floors</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.units" title="@Strings.Units">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.UnitsDevice</listEntry>
+            <listEntry value="1">@Strings.UnitsMetric</listEntry>
+            <listEntry value="2">@Strings.UnitsImperial</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.slot1" title="@Strings.Slot1">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.None</listEntry>
+            <listEntry value="1">@Strings.Date</listEntry>
+            <listEntry value="2">@Strings.Battery</listEntry>
+            <listEntry value="3">@Strings.BatteryDays</listEntry>
+            <listEntry value="4">@Strings.Steps</listEntry>
+            <listEntry value="5">@Strings.HeartRate</listEntry>
+            <listEntry value="6">@Strings.BodyBattery</listEntry>
+            <listEntry value="7">@Strings.Stress</listEntry>
+            <listEntry value="8">@Strings.Calories</listEntry>
+            <listEntry value="9">@Strings.Floors</listEntry>
+            <listEntry value="10">@Strings.ActiveMinutes</listEntry>
+            <listEntry value="11">@Strings.Distance</listEntry>
+            <listEntry value="12">@Strings.Weather</listEntry>
+            <listEntry value="13">@Strings.Sun</listEntry>
+            <listEntry value="14">@Strings.Notifications</listEntry>
+            <listEntry value="15">@Strings.Altitude</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.slot2" title="@Strings.Slot2">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.None</listEntry>
+            <listEntry value="1">@Strings.Date</listEntry>
+            <listEntry value="2">@Strings.Battery</listEntry>
+            <listEntry value="3">@Strings.BatteryDays</listEntry>
+            <listEntry value="4">@Strings.Steps</listEntry>
+            <listEntry value="5">@Strings.HeartRate</listEntry>
+            <listEntry value="6">@Strings.BodyBattery</listEntry>
+            <listEntry value="7">@Strings.Stress</listEntry>
+            <listEntry value="8">@Strings.Calories</listEntry>
+            <listEntry value="9">@Strings.Floors</listEntry>
+            <listEntry value="10">@Strings.ActiveMinutes</listEntry>
+            <listEntry value="11">@Strings.Distance</listEntry>
+            <listEntry value="12">@Strings.Weather</listEntry>
+            <listEntry value="13">@Strings.Sun</listEntry>
+            <listEntry value="14">@Strings.Notifications</listEntry>
+            <listEntry value="15">@Strings.Altitude</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.slot3" title="@Strings.Slot3">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.None</listEntry>
+            <listEntry value="1">@Strings.Date</listEntry>
+            <listEntry value="2">@Strings.Battery</listEntry>
+            <listEntry value="3">@Strings.BatteryDays</listEntry>
+            <listEntry value="4">@Strings.Steps</listEntry>
+            <listEntry value="5">@Strings.HeartRate</listEntry>
+            <listEntry value="6">@Strings.BodyBattery</listEntry>
+            <listEntry value="7">@Strings.Stress</listEntry>
+            <listEntry value="8">@Strings.Calories</listEntry>
+            <listEntry value="9">@Strings.Floors</listEntry>
+            <listEntry value="10">@Strings.ActiveMinutes</listEntry>
+            <listEntry value="11">@Strings.Distance</listEntry>
+            <listEntry value="12">@Strings.Weather</listEntry>
+            <listEntry value="13">@Strings.Sun</listEntry>
+            <listEntry value="14">@Strings.Notifications</listEntry>
+            <listEntry value="15">@Strings.Altitude</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.slot4" title="@Strings.Slot4">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.None</listEntry>
+            <listEntry value="1">@Strings.Date</listEntry>
+            <listEntry value="2">@Strings.Battery</listEntry>
+            <listEntry value="3">@Strings.BatteryDays</listEntry>
+            <listEntry value="4">@Strings.Steps</listEntry>
+            <listEntry value="5">@Strings.HeartRate</listEntry>
+            <listEntry value="6">@Strings.BodyBattery</listEntry>
+            <listEntry value="7">@Strings.Stress</listEntry>
+            <listEntry value="8">@Strings.Calories</listEntry>
+            <listEntry value="9">@Strings.Floors</listEntry>
+            <listEntry value="10">@Strings.ActiveMinutes</listEntry>
+            <listEntry value="11">@Strings.Distance</listEntry>
+            <listEntry value="12">@Strings.Weather</listEntry>
+            <listEntry value="13">@Strings.Sun</listEntry>
+            <listEntry value="14">@Strings.Notifications</listEntry>
+            <listEntry value="15">@Strings.Altitude</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.slot5" title="@Strings.Slot5">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.None</listEntry>
+            <listEntry value="1">@Strings.Date</listEntry>
+            <listEntry value="2">@Strings.Battery</listEntry>
+            <listEntry value="3">@Strings.BatteryDays</listEntry>
+            <listEntry value="4">@Strings.Steps</listEntry>
+            <listEntry value="5">@Strings.HeartRate</listEntry>
+            <listEntry value="6">@Strings.BodyBattery</listEntry>
+            <listEntry value="7">@Strings.Stress</listEntry>
+            <listEntry value="8">@Strings.Calories</listEntry>
+            <listEntry value="9">@Strings.Floors</listEntry>
+            <listEntry value="10">@Strings.ActiveMinutes</listEntry>
+            <listEntry value="11">@Strings.Distance</listEntry>
+            <listEntry value="12">@Strings.Weather</listEntry>
+            <listEntry value="13">@Strings.Sun</listEntry>
+            <listEntry value="14">@Strings.Notifications</listEntry>
+            <listEntry value="15">@Strings.Altitude</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.slot6" title="@Strings.Slot6">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.None</listEntry>
+            <listEntry value="1">@Strings.Date</listEntry>
+            <listEntry value="2">@Strings.Battery</listEntry>
+            <listEntry value="3">@Strings.BatteryDays</listEntry>
+            <listEntry value="4">@Strings.Steps</listEntry>
+            <listEntry value="5">@Strings.HeartRate</listEntry>
+            <listEntry value="6">@Strings.BodyBattery</listEntry>
+            <listEntry value="7">@Strings.Stress</listEntry>
+            <listEntry value="8">@Strings.Calories</listEntry>
+            <listEntry value="9">@Strings.Floors</listEntry>
+            <listEntry value="10">@Strings.ActiveMinutes</listEntry>
+            <listEntry value="11">@Strings.Distance</listEntry>
+            <listEntry value="12">@Strings.Weather</listEntry>
+            <listEntry value="13">@Strings.Sun</listEntry>
+            <listEntry value="14">@Strings.Notifications</listEntry>
+            <listEntry value="15">@Strings.Altitude</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.largeText" title="@Strings.LargeText">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.seconds" title="@Strings.Seconds">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.status" title="@Strings.StatusIcons">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.aodDate" title="@Strings.AodDate">
+        <settingConfig type="boolean"/>
+    </setting>
+</settings>

@@ -1,0 +1,16 @@
+<properties>
+    <property id="theme" type="number">0</property>
+    <property id="accent" type="string"></property>
+    <property id="slot1" type="number">12</property>
+    <property id="slot2" type="number">1</property>
+    <property id="slot3" type="number">5</property>
+    <property id="slot4" type="number">4</property>
+    <property id="slot5" type="number">6</property>
+    <property id="slot6" type="number">2</property>
+    <property id="ring" type="number">1</property>
+    <property id="units" type="number">0</property>
+    <property id="largeText" type="boolean">false</property>
+    <property id="seconds" type="boolean">true</property>
+    <property id="status" type="boolean">true</property>
+    <property id="aodDate" type="boolean">true</property>
+</properties>
