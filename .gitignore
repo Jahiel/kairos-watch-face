@@ -1,0 +1,19 @@
+# Secrets and signing keys
+.env
+*.der
+*.pem
+*.key
+
+# Build output
+bin/
+*.prg
+*.iq
+*.prg.debug.xml
+gen/
+mir/
+internal-mir/
+external-mir/
+
+# Connect IQ SDK and device files (installed per machine)
+.Garmin/
+ConnectIQ/
