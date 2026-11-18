@@ -21,6 +21,9 @@ module Comp {
             case Cfg.SUN: t = Toybox.Complications.COMPLICATION_TYPE_SUNRISE; break;
             case Cfg.NOTIFICATIONS: t = Toybox.Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT; break;
             case Cfg.ALTITUDE: t = Toybox.Complications.COMPLICATION_TYPE_ALTITUDE; break;
+            case Cfg.HIGH_LOW: t = Toybox.Complications.COMPLICATION_TYPE_HIGH_LOW_TEMPERATURE; break;
+            case Cfg.PRECIPITATION: t = Toybox.Complications.COMPLICATION_TYPE_FORECAST_WEATHER_1DAY; break;
+            case Cfg.UV_INDEX: t = Toybox.Complications.COMPLICATION_TYPE_CURRENT_WEATHER; break;
         }
         if (t == null || !(Toybox has :Complications)) {
             return false;

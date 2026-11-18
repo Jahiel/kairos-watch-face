@@ -40,4 +40,8 @@
     <string id="UnitsDevice">Watch setting</string>
     <string id="UnitsMetric">Metric (km, °C, m)</string>
     <string id="UnitsImperial">Imperial (mi, °F, ft)</string>
+    <string id="HighLow">Today's high/low</string>
+    <string id="Precipitation">Chance of precipitation</string>
+    <string id="UvIndex">UV index (max today)</string>
+    <string id="OpenMeteo">Weather from Open-Meteo (sends your approximate location via the phone)</string>
 </strings>

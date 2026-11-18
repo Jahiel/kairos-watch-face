@@ -8,9 +8,10 @@ module Cfg {
     // Slot content types. Order must match the listEntry values in settings.xml and Menu.slotNames().
     enum {
         NONE, DATE, BATTERY, BATTERY_DAYS, STEPS, HEART_RATE, BODY_BATTERY, STRESS,
-        CALORIES, FLOORS, ACTIVE_MINUTES, DISTANCE, WEATHER, SUN, NOTIFICATIONS, ALTITUDE
+        CALORIES, FLOORS, ACTIVE_MINUTES, DISTANCE, WEATHER, SUN, NOTIFICATIONS, ALTITUDE,
+        HIGH_LOW, PRECIPITATION, UV_INDEX
     }
-    const SLOT_TYPES = 16;
+    const SLOT_TYPES = 19;
     const SLOTS = 6;
     const THEMES = 6;
     const GLASS_THEME = 0;
@@ -44,6 +45,7 @@ module Cfg {
     var seconds as Boolean = true;
     var status as Boolean = true;
     var aodDate as Boolean = true;
+    var openMeteo as Boolean = false;
     // Glass panels behind slots: Liquid glass theme on AMOLED only (MIP palettes cannot render the shades).
     var glass as Boolean = false;
     // Bumped on every load so views can tell that layout or colors changed.
@@ -77,6 +79,7 @@ module Cfg {
         seconds = flag("seconds", true);
         status = flag("status", true);
         aodDate = flag("aodDate", true);
+        openMeteo = flag("openMeteo", false);
         stamp++;
     }
 

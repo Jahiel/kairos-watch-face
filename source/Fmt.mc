@@ -35,6 +35,11 @@ module Fmt {
         return round(v).toString() + "°";
     }
 
+    function highLow(high as Numeric, low as Numeric, metric as Boolean) as String {
+        var t = temperature(high, metric);
+        return t.substring(0, t.length() - 1) + "/" + temperature(low, metric);
+    }
+
     function batteryDays(days as Numeric) as String {
         return days >= 1 ? days.toNumber().toString() + "d" : (days * 24).toNumber().toString() + "h";
     }

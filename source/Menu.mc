@@ -16,6 +16,7 @@ class Menu extends WatchUi.Menu2 {
         addToggle("seconds", Rez.Strings.Seconds, Cfg.seconds);
         addToggle("status", Rez.Strings.StatusIcons, Cfg.status);
         addToggle("aodDate", Rez.Strings.AodDate, Cfg.aodDate);
+        addToggle("openMeteo", Rez.Strings.OpenMeteo, Cfg.openMeteo);
     }
 
     hidden function addList(key as String, label as ResourceId) as Void {
@@ -42,6 +43,8 @@ class MenuDelegate extends WatchUi.Menu2InputDelegate {
             item.setSubLabel(Opts.name(key, next));
         }
         Cfg.load();
+        OpenMeteo.schedule(Cfg.openMeteo);
+        Data.openMeteoChanged();
         WatchUi.requestUpdate();
     }
 }
@@ -68,7 +71,8 @@ module Opts {
         }
         return [Rez.Strings.None, Rez.Strings.Date, Rez.Strings.Battery, Rez.Strings.BatteryDays, Rez.Strings.Steps,
             Rez.Strings.HeartRate, Rez.Strings.BodyBattery, Rez.Strings.Stress, Rez.Strings.Calories, Rez.Strings.Floors,
-            Rez.Strings.ActiveMinutes, Rez.Strings.Distance, Rez.Strings.Weather, Rez.Strings.Sun, Rez.Strings.Notifications, Rez.Strings.Altitude];
+            Rez.Strings.ActiveMinutes, Rez.Strings.Distance, Rez.Strings.Weather, Rez.Strings.Sun, Rez.Strings.Notifications, Rez.Strings.Altitude,
+            Rez.Strings.HighLow, Rez.Strings.Precipitation, Rez.Strings.UvIndex];
     }
 
     function slotLabels() as Array<ResourceId> {

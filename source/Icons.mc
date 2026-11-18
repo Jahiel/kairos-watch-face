@@ -49,6 +49,20 @@ module Icons {
             case Cfg.CALORIES:
                 dc.fillCircle(x, y + h * 0.35, h * 0.6);
                 dc.fillPolygon([[x - h * 0.6, y + h * 0.25], [x, y - h], [x + h * 0.6, y + h * 0.25]]);
+                // Inner cut-out tells the flame apart from the precipitation drop.
+                dc.setColor(bg, Graphics.COLOR_TRANSPARENT);
+                dc.fillCircle(x, y + h * 0.5, h * 0.25);
+                break;
+            case Cfg.PRECIPITATION:
+                dc.fillCircle(x, y + h * 0.35, h * 0.55);
+                dc.fillPolygon([[x - h * 0.52, y + h * 0.2], [x, y - h], [x + h * 0.52, y + h * 0.2]]);
+                break;
+            case Cfg.HIGH_LOW:
+                dc.fillRectangle(x - h * 0.15, y - h, h * 0.3, h * 1.3);
+                dc.fillCircle(x, y + h * 0.55, h * 0.38);
+                break;
+            case Cfg.UV_INDEX:
+                weather(dc, 0, x, y, h, color, bg);
                 break;
             case Cfg.FLOORS:
                 dc.fillPolygon([[x - h, y + h], [x - h, y + h * 0.33], [x - h * 0.33, y + h * 0.33], [x - h * 0.33, y - h * 0.33],

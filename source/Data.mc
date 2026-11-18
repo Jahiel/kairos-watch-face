@@ -17,6 +17,13 @@ module Data {
     var weatherCategory as Number = 0;
     var sunrise as Boolean = true;
     var loc as Array<Double>? = null;
+    var om as OpenMeteo.Forecast? = null;
+    var omLoaded as Boolean = false;
+
+    function openMeteoChanged() as Void {
+        omLoaded = false;
+        invalidate();
+    }
 
     function invalidate() as Void {
         cache = new Array<String?>[Cfg.SLOT_TYPES];
@@ -78,6 +85,10 @@ module Data {
                 return sun(ds.is24Hour);
             case Cfg.NOTIFICATIONS:
                 return ds.notificationCount.toString();
+            case Cfg.HIGH_LOW:
+            case Cfg.PRECIPITATION:
+            case Cfg.UV_INDEX:
+                return forecast(type, Cfg.metric(ds.temperatureUnits));
             case Cfg.ALTITUDE: {
                 var m = altitude();
                 return m != null ? Fmt.altitude(m, Cfg.metric(ds.elevationUnits)) : NO_VALUE;
@@ -154,7 +165,49 @@ module Data {
         return v != null ? v.toNumber() : null;
     }
 
+    // Fresh Open-Meteo data when that source is enabled, else null (built-in weather is used).
+    function openMeteo() as OpenMeteo.Forecast? {
+        if (!Cfg.openMeteo) {
+            return null;
+        }
+        if (!omLoaded) {
+            var v = Storage.getValue(OpenMeteo.STORAGE_KEY);
+            om = v instanceof Dictionary ? v as OpenMeteo.Forecast : null;
+            omLoaded = true;
+        }
+        var at = om != null ? om["at"] : null;
+        return (at instanceof Number && Time.now().value() - at < OpenMeteo.MAX_AGE_S) ? om : null;
+    }
+
+    // Today's high/low, chance of precipitation or UV index: Open-Meteo when enabled and fresh, else Garmin weather.
+    function forecast(type as Number, metric as Boolean) as String {
+        var src = openMeteo();
+        var cc = (src == null && (Toybox has :Weather)) ? Weather.getCurrentConditions() : null;
+        if (src == null && cc == null) {
+            return NO_VALUE;
+        }
+        if (type == Cfg.HIGH_LOW) {
+            var hi = src != null ? src["hi"] : (cc as Weather.CurrentConditions).highTemperature;
+            var lo = src != null ? src["lo"] : (cc as Weather.CurrentConditions).lowTemperature;
+            return (hi != null && lo != null) ? Fmt.highLow(hi, lo, metric) : NO_VALUE;
+        }
+        if (type == Cfg.PRECIPITATION) {
+            var p = src != null ? src["p"] : (cc as Weather.CurrentConditions).precipitationChance;
+            return p != null ? Fmt.percent(p) : NO_VALUE;
+        }
+        var w = cc as Weather.CurrentConditions;
+        var uv = src != null ? src["uv"] : ((w has :uvIndex) ? w.uvIndex : null);
+        return uv != null ? Fmt.round(uv).toString() : NO_VALUE;
+    }
+
     function weather(metric as Boolean) as String {
+        var src = openMeteo();
+        var t = src != null ? src["t"] : null;
+        var code = src != null ? src["c"] : null;
+        if (t != null && code instanceof Number) {
+            weatherCategory = OpenMeteo.wmoCategory(code);
+            return Fmt.temperature(t, metric);
+        }
         if (!(Toybox has :Weather)) {
             return NO_VALUE;
         }

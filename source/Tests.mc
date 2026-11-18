@@ -29,6 +29,8 @@ function testValueFormats(logger as Logger) as Boolean {
     Test.assertEqual(Fmt.temperature(21.4, true), "21°");
     Test.assertEqual(Fmt.temperature(0, false), "32°");
     Test.assertEqual(Fmt.temperature(-3.6, true), "-4°");
+    Test.assertEqual(Fmt.highLow(12.4, -3.6, true), "12/-4°");
+    Test.assertEqual(Fmt.highLow(0, 10, false), "32/50°");
     Test.assertEqual(Fmt.batteryDays(9.6), "9d");
     Test.assertEqual(Fmt.batteryDays(0.5), "12h");
     Test.assertEqual(Fmt.dateLine("mer.", 18, "nov."), "MER 18 NOV");
@@ -131,5 +133,41 @@ function testDayIndex(logger as Logger) as Boolean {
     Test.assertEqual(Sun.dayIndex(86399), 0);
     Test.assertEqual(Sun.dayIndex(86400), 1);
     Test.assertEqual(Sun.dayIndex(-1), -1);
+    return true;
+}
+
+(:test)
+function testOpenMeteoParse(logger as Logger) as Boolean {
+    var ok = OpenMeteo.parse({
+        "current" => {"temperature_2m" => 7.3, "weather_code" => 61},
+        "daily" => {"temperature_2m_max" => [9.1], "temperature_2m_min" => [2.4],
+            "precipitation_probability_max" => [80], "uv_index_max" => [1.35]}
+    }, 1000) as OpenMeteo.Forecast;
+    Test.assertEqual(ok["t"] as Float, 7.3);
+    Test.assertEqual(ok["c"] as Number, 61);
+    Test.assertEqual(ok["hi"] as Float, 9.1);
+    Test.assertEqual(ok["p"] as Number, 80);
+    Test.assertEqual(ok["at"] as Number, 1000);
+    Test.assert(OpenMeteo.parse({"current" => {"temperature_2m" => 7.3}}, 1000) == null);
+    Test.assert(OpenMeteo.parse({"error" => true, "reason" => "x"}, 1000) == null);
+    var partial = OpenMeteo.parse({
+        "current" => {"temperature_2m" => 7, "weather_code" => 0},
+        "daily" => {"temperature_2m_max" => []}
+    }, 1000) as OpenMeteo.Forecast;
+    Test.assert(partial["hi"] == null && partial["uv"] == null);
+    return true;
+}
+
+(:test)
+function testWmoCategory(logger as Logger) as Boolean {
+    Test.assertEqual(OpenMeteo.wmoCategory(0), 0);
+    Test.assertEqual(OpenMeteo.wmoCategory(2), 1);
+    Test.assertEqual(OpenMeteo.wmoCategory(3), 2);
+    Test.assertEqual(OpenMeteo.wmoCategory(45), 6);
+    Test.assertEqual(OpenMeteo.wmoCategory(61), 3);
+    Test.assertEqual(OpenMeteo.wmoCategory(81), 3);
+    Test.assertEqual(OpenMeteo.wmoCategory(75), 4);
+    Test.assertEqual(OpenMeteo.wmoCategory(86), 4);
+    Test.assertEqual(OpenMeteo.wmoCategory(95), 5);
     return true;
 }

@@ -40,4 +40,8 @@
     <string id="UnitsDevice">Réglage de la montre</string>
     <string id="UnitsMetric">Métrique (km, °C, m)</string>
     <string id="UnitsImperial">Impérial (mi, °F, ft)</string>
+    <string id="HighLow">Max/min du jour</string>
+    <string id="Precipitation">Probabilité de précipitations</string>
+    <string id="UvIndex">Indice UV (max du jour)</string>
+    <string id="OpenMeteo">Météo Open-Meteo (envoie votre position approximative via le téléphone)</string>
 </strings>

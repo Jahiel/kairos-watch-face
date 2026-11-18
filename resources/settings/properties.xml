@@ -13,4 +13,5 @@
     <property id="seconds" type="boolean">true</property>
     <property id="status" type="boolean">true</property>
     <property id="aodDate" type="boolean">true</property>
+    <property id="openMeteo" type="boolean">false</property>
 </properties>
