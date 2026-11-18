@@ -33,17 +33,26 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # Device files need a Garmin login. Without the secrets (not configured, or a fork PR) the build is skipped
+      # and builds stay local (scripts/build.sh); a release tag without them fails instead.
       - name: Check Garmin credentials
+        id: creds
         env:
           GARMIN_USERNAME: ${{ secrets.GARMIN_USERNAME }}
           GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
         run: |
-          if [[ -z "$GARMIN_USERNAME" || -z "$GARMIN_PASSWORD" ]]; then
-            echo "::error::Secrets GARMIN_USERNAME and GARMIN_PASSWORD are required to download device files (pull requests from forks do not receive secrets)."
+          if [[ -n "$GARMIN_USERNAME" && -n "$GARMIN_PASSWORD" ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "::error::A release needs the GARMIN_USERNAME and GARMIN_PASSWORD secrets."
             exit 1
+          else
+            echo "::notice::Build skipped: GARMIN_USERNAME/GARMIN_PASSWORD secrets are not set. Build locally with scripts/build.sh."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Install connect-iq-sdk-manager
+        if: steps.creds.outputs.ready == 'true'
         run: |
           set -euo pipefail
           archive="connect-iq-sdk-manager-cli_${SDK_MANAGER_VERSION}_Linux_x86_64.tar.gz"
@@ -56,6 +65,7 @@ jobs:
 
       # SDK and device files only: the OAuth token (token.json) in the same folder must not land in the cache.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.creds.outputs.ready == 'true'
         with:
           path: |
             ~/.Garmin/ConnectIQ/Sdks
@@ -64,6 +74,7 @@ jobs:
           restore-keys: connectiq-${{ env.SDK_VERSION }}-
 
       - name: Install SDK and device files
+        if: steps.creds.outputs.ready == 'true'
         env:
           GARMIN_USERNAME: ${{ secrets.GARMIN_USERNAME }}
           GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
@@ -75,6 +86,7 @@ jobs:
           connect-iq-sdk-manager device download --manifest=manifest.xml
 
       - name: Build fr165 .prg and store .iq
+        if: steps.creds.outputs.ready == 'true'
         env:
           CIQ_DEV_KEY: ${{ secrets.CIQ_DEV_KEY }}
         run: |
@@ -86,6 +98,7 @@ jobs:
           scripts/build.sh iq
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.creds.outputs.ready == 'true'
         with:
           name: kairos
           path: |

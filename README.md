@@ -80,7 +80,7 @@ base64 -w0 developer_key.der   # value for CIQ_DEV_KEY
 
 [`.github/workflows/build.yml`](.github/workflows/build.yml) runs on push to `main`, pull requests, `v*` tags, manual trigger and weekly (to catch Garmin login or SDK agreement changes).
 
-- `build`: installs SDK and device files with the pinned SDK manager, builds `Kairos-fr165.prg` and `Kairos.iq`, uploads them as the `kairos` artifact.
+- `build`: installs SDK and device files with the pinned SDK manager, builds `Kairos-fr165.prg` and `Kairos.iq`, uploads them as the `kairos` artifact. Skipped with a notice when the Garmin secrets are not set (builds then stay local); a `v*` tag without them fails.
 - `test`: runs the unit tests in the simulator inside a pinned [connectiq-tester](https://github.com/matco/connectiq-tester) image. Needs no secrets.
 - `release`: on `v*` tags, attaches both files to a GitHub Release.
 
