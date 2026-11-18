@@ -1,0 +1,148 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Weekly: Garmin can change its SSO login page or the SDK agreement at any time.
+    - cron: '17 5 * * 1'
+
+permissions:
+  contents: read
+
+env:
+  SDK_VERSION: 9.3.0
+  SDK_MANAGER_VERSION: 0.8.4
+  SDK_MANAGER_SHA256: 5d57b8f9cfcd02d3b3f48e19d6daca0480e4c6f627926f15d8617ef8a6f57e0b
+  # MD5 of Garmin's current SDK agreement; when Garmin changes it, `agreement accept` fails and this needs updating
+  # (`connect-iq-sdk-manager agreement view` prints the new value).
+  AGREEMENT_HASH: CC737BBBA104D7740D5BBCF27D0F6382
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Check Garmin credentials
+        env:
+          GARMIN_USERNAME: ${{ secrets.GARMIN_USERNAME }}
+          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+        run: |
+          if [[ -z "$GARMIN_USERNAME" || -z "$GARMIN_PASSWORD" ]]; then
+            echo "::error::Secrets GARMIN_USERNAME and GARMIN_PASSWORD are required to download device files (pull requests from forks do not receive secrets)."
+            exit 1
+          fi
+
+      - name: Install connect-iq-sdk-manager
+        run: |
+          set -euo pipefail
+          archive="connect-iq-sdk-manager-cli_${SDK_MANAGER_VERSION}_Linux_x86_64.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/lindell/connect-iq-sdk-manager-cli/releases/download/v${SDK_MANAGER_VERSION}/$archive"
+          echo "${SDK_MANAGER_SHA256}  $RUNNER_TEMP/$archive" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/ciqm"
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/ciqm" connect-iq-sdk-manager
+          echo "$RUNNER_TEMP/ciqm" >> "$GITHUB_PATH"
+
+      # SDK and device files only: the OAuth token (token.json) in the same folder must not land in the cache.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.Garmin/ConnectIQ/Sdks
+            ~/.Garmin/ConnectIQ/Devices
+          key: connectiq-${{ env.SDK_VERSION }}-${{ hashFiles('manifest.xml') }}
+          restore-keys: connectiq-${{ env.SDK_VERSION }}-
+
+      - name: Install SDK and device files
+        env:
+          GARMIN_USERNAME: ${{ secrets.GARMIN_USERNAME }}
+          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          connect-iq-sdk-manager agreement accept --agreement-hash="$AGREEMENT_HASH"
+          connect-iq-sdk-manager login
+          connect-iq-sdk-manager sdk set "$SDK_VERSION"
+          connect-iq-sdk-manager device download --manifest=manifest.xml
+
+      - name: Build fr165 .prg and store .iq
+        env:
+          CIQ_DEV_KEY: ${{ secrets.CIQ_DEV_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$CIQ_DEV_KEY" ]]; then
+            echo "::warning::CIQ_DEV_KEY secret is not set: signing with a throwaway key. These files cannot update a store listing."
+          fi
+          scripts/build.sh prg fr165
+          scripts/build.sh iq
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kairos
+          path: |
+            bin/Kairos-fr165.prg
+            bin/Kairos.iq
+          if-no-files-found: error
+
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # SDK 9.2.0 with device and font files baked in, so no Garmin credentials are needed (runs on fork PRs too).
+    container:
+      image: ghcr.io/matco/connectiq-tester@sha256:64958e8fd2925d0c4986d72a9aa9d8e2101297a881354aab0118be2f1dc22105 # v2.10.0
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Unit tests (fr165, simulator)
+        run: |
+          set -uo pipefail
+          # The simulator reads device files from /root/.Garmin; Actions sets HOME=/github/home in containers.
+          export HOME=/root DISPLAY=:99 CIQ_SDK_HOME=/connectiq
+          command -v openssl >/dev/null || { apt-get update -qq && apt-get install -y -qq openssl >/dev/null; }
+          Xvfb :99 -screen 0 1280x1024x24 >/dev/null 2>&1 &
+          # The simulator occasionally segfaults on launch: retry only on that.
+          for attempt in 1 2 3; do
+            simulator >/tmp/sim.log 2>&1 &
+            sim=$!
+            sleep 8
+            if timeout --signal=KILL 300 scripts/build.sh test fr165; then
+              exit 0
+            fi
+            if ! grep -q "Unable to connect to simulator" bin/test.log 2>/dev/null; then
+              echo "::error::unit tests failed"
+              exit 1
+            fi
+            echo "::warning::simulator not reachable (attempt $attempt/3)"
+            kill -9 "$sim" 2>/dev/null || true
+            sleep 3
+          done
+          tail -50 /tmp/sim.log
+          exit 1
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, test]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: kairos
+      - uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        with:
+          files: |
+            Kairos-fr165.prg
+            Kairos.iq
