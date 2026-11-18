@@ -1,6 +1,6 @@
 # Kairos
 
-Free, open-source Connect IQ watch face. Built first for the Forerunner 165, then current Forerunner, fēnix/epix, Venu, vívoactive, Enduro and Instinct models (including the 2-color MIP Instinct screens).
+Free, open-source Connect IQ watch face. Built first for the Forerunner 165, then current Forerunner, fēnix/epix, Venu, vívoactive, Enduro and Instinct models (including the 2-color MIP Instinct screens). Instinct Crossover models are excluded: their physical hands cover the centered time.
 
 "Kairos" is a working name.
 
@@ -10,6 +10,7 @@ Free, open-source Connect IQ watch face. Built first for the Forerunner 165, the
   - date, battery %, battery days left
   - steps, heart rate, Body Battery, stress, calories, floors, intensity minutes (week)
   - distance, altitude, weather and temperature, next sunrise or sunset
+  - today's high/low, chance of precipitation, UV index
   - notifications
 - **Goal ring** on the bezel: steps, battery, Body Battery, intensity minutes or floors.
 - **Status icons**: Bluetooth (dimmed when disconnected), Do Not Disturb, alarm.
@@ -31,8 +32,17 @@ Free, open-source Connect IQ watch face. Built first for the Forerunner 165, the
 - **Battery**:
   - Values are computed once per minute (heart rate every refresh).
   - Icons are vector drawings, so there are no bitmaps.
-  - Weather comes from `Toybox.Weather`, with no web requests.
+  - Weather comes from `Toybox.Weather` by default, with no web requests.
   - Sunrise and sunset are computed on the watch from the last known position.
+
+## Weather source
+
+- **Garmin weather** (default): what the watch already receives through Garmin Connect. No extra permission, no extra battery cost.
+- **Open-Meteo** (setting, off by default): [open-meteo.com](https://open-meteo.com), free, no API key.
+  - Uses high-resolution national models where they exist, e.g. Météo-France AROME (~1.3 km) in France.
+  - Fetched in the background every 30 min through the phone. The position is rounded to 0.01° (~1 km) before it is sent.
+  - Data older than 3 h, or no phone connection, falls back to Garmin weather.
+  - Needs a position the watch already has (GPS activity or Garmin weather); until then it stays on Garmin weather.
 
 ## Build locally
 
@@ -66,15 +76,26 @@ openssl genrsa 4096 | openssl pkcs8 -topk8 -inform PEM -outform DER -nocrypt -ou
 base64 -w0 developer_key.der   # value for CIQ_DEV_KEY
 ```
 
-### Secrets for the GitHub Actions pipeline (planned)
+## GitHub Actions
 
-Add these under *Settings → Secrets and variables → Actions*:
+[`.github/workflows/build.yml`](.github/workflows/build.yml) runs on push to `main`, pull requests, `v*` tags, manual trigger and weekly (to catch Garmin login or SDK agreement changes).
+
+- `build`: installs SDK and device files with the pinned SDK manager, builds `Kairos-fr165.prg` and `Kairos.iq`, uploads them as the `kairos` artifact.
+- `test`: runs the unit tests in the simulator inside a pinned [connectiq-tester](https://github.com/matco/connectiq-tester) image. Needs no secrets.
+- `release`: on `v*` tags, attaches both files to a GitHub Release.
+
+Secrets, under *Settings → Secrets and variables → Actions* (or `gh secret set -f .env` from a filled `.env`):
 
 | Secret | Value |
 |---|---|
 | `GARMIN_USERNAME` | Garmin account email (no two-step verification) |
 | `GARMIN_PASSWORD` | its password |
 | `CIQ_DEV_KEY` | base64 of the DER developer key |
+
+## Download builds from a phone
+
+- Latest build: GitHub app or browser → repository → *Actions* → *build* → latest green run → *Artifacts* → `kairos` (a zip with the `.prg` and `.iq`). Artifacts need a signed-in browser session.
+- Releases: push a tag such as `v0.1.0`; the files then appear under *Releases* without unzipping.
 
 ## Install on the watch
 
@@ -102,9 +123,10 @@ iOS cannot sideload, so install through Garmin's beta channel:
 - [ ] Version number raised on every upload.
 - [ ] Screenshots: at least one round AMOLED, one MIP and one Instinct, in light and dark themes.
 - [ ] Description lists the permissions and why they are needed:
-  - Positioning: sunrise and sunset.
+  - Positioning: sunrise and sunset, Open-Meteo location.
   - SensorHistory: Body Battery, stress, altitude.
   - ComplicationSubscriber: opening complications.
+  - Background, Communications: optional Open-Meteo weather, off by default.
 - [ ] Tested in the simulator on each screen family, including always-on (*File → View Screen Heat Map*) and on-watch settings.
 - [ ] Unit tests pass (`scripts/build.sh test fr165`).
 - [ ] Support link points to this repository's issues.
