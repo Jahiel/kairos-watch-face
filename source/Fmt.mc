@@ -89,11 +89,12 @@ module Fmt {
         return WEATHER_MAP.toCharArray()[condition].toNumber() - '0'.toNumber();
     }
 
-    // Burn-in shift: walks an 8-step square of side 2*amp, one step per minute.
-    function clockShift(minute as Number, amp as Number) as Array<Number> {
-        var i = minute % 8;
-        var dx = [0, 1, 1, 1, 0, -1, -1, -1];
-        var dy = [-1, -1, 0, 1, 1, 1, 0, -1];
+    // Burn-in shift for minute-of-day m: a 9-position cycle on a 3x3 grid of pitch amp. Every step (including the
+    // wrap) moves on both axes, so with amp above the stroke width no digit pixel stays lit two minutes in a row.
+    function clockShift(m as Number, amp as Number) as Array<Number> {
+        var i = m % 9;
+        var dx = [-1, 0, -1, 0, 1, 0, 1, -1, 1];
+        var dy = [-1, 0, 1, -1, 0, 1, -1, 0, 1];
         return [dx[i] * amp, dy[i] * amp];
     }
 

@@ -64,11 +64,11 @@ function testWeatherCategory(logger as Logger) as Boolean {
 
 (:test)
 function testClockShiftStaysInBounds(logger as Logger) as Boolean {
-    var prev = Fmt.clockShift(59, 3);
-    for (var m = 0; m < 60; m++) {
+    var prev = Fmt.clockShift(1439, 3);
+    for (var m = 0; m < 1440; m++) {
         var o = Fmt.clockShift(m, 3);
         Test.assert(o[0] >= -3 && o[0] <= 3 && o[1] >= -3 && o[1] <= 3);
-        Test.assert(o[0] != prev[0] || o[1] != prev[1]);
+        Test.assert(o[0] != prev[0] && o[1] != prev[1]);
         prev = o;
     }
     return true;

@@ -6,4 +6,3 @@ base.excludeAnnotations = noComplications
 instinct2.excludeAnnotations = complications
 instinct2s.excludeAnnotations = complications
 instinct2x.excludeAnnotations = complications
-instinctcrossover.excludeAnnotations = complications

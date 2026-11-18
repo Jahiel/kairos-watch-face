@@ -81,7 +81,8 @@ class KairosView extends WatchUi.WatchFace {
         ringPen = m / 70 > 2 ? m / 70 : 2;
         // No ring on subscreen devices: it would cut through the subscreen window.
         ringR = sub == null ? m / 2 - ringPen / 2 - 1 : 0;
-        aodAmp = m / 100 > 2 ? m / 100 : 2;
+        // Larger than the digit stroke width (about 1/8 of a number font's height).
+        aodAmp = dc.getFontHeight(aodFont) / 8;
         seenStamp = Cfg.stamp;
     }
 
@@ -151,7 +152,7 @@ class KairosView extends WatchUi.WatchFace {
     hidden function drawAod(dc as Dc, clock as System.ClockTime) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
-        var off = Fmt.clockShift(clock.min, aodAmp);
+        var off = Fmt.clockShift(clock.hour * 60 + clock.min, aodAmp);
         var y = h / 2 + off[1];
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx + off[0], y, aodFont, Fmt.time(clock.hour, clock.min, System.getDeviceSettings().is24Hour),
@@ -173,20 +174,25 @@ class KairosView extends WatchUi.WatchFace {
             dc.setColor(Cfg.dim, Graphics.COLOR_TRANSPARENT);
             dc.drawCircle(cx, cy, ringR);
         }
-        var p = Data.ringRatio(Cfg.ring);
+        var p = Data.ringRatio();
         dc.setColor(Cfg.accent, Graphics.COLOR_TRANSPARENT);
         if (p >= 1) {
             dc.drawCircle(cx, cy, ringR);
         } else if (p > 0) {
-            var end = 90 - p * 360;
-            dc.drawArc(cx, cy, ringR, Graphics.ARC_CLOCKWISE, 90, end < 0 ? end + 360 : end);
+            var end = (90 - p * 360).toNumber();
+            end = end < 0 ? end + 360 : end;
+            // drawArc truncates angles and draws a full circle when start == end, which would show 100% early.
+            dc.drawArc(cx, cy, ringR, Graphics.ARC_CLOCKWISE, 90, end == 90 ? 91 : end);
         }
     }
 
     // Bluetooth (dim when disconnected), Do Not Disturb and alarm (only when active).
     hidden function drawStatus(dc as Dc, x as Number, y as Number) as Void {
         var ds = System.getDeviceSettings();
-        var icons = [Icons.BLUETOOTH];
+        var icons = [] as Array<Number>;
+        if (ds.phoneConnected || Cfg.dim != Cfg.bg) {
+            icons.add(Icons.BLUETOOTH);
+        }
         if ((ds has :doNotDisturb) && ds.doNotDisturb) {
             icons.add(Icons.DND);
         }
@@ -197,7 +203,7 @@ class KairosView extends WatchUi.WatchFace {
         var step = s * 17 / 10;
         var x0 = x - (icons.size() - 1) * step / 2;
         for (var i = 0; i < icons.size(); i++) {
-            var color = (i == 0 && !ds.phoneConnected) ? Cfg.dim : Cfg.fg;
+            var color = (icons[i] == Icons.BLUETOOTH && !ds.phoneConnected) ? Cfg.dim : Cfg.fg;
             Icons.draw(dc, icons[i], x0 + i * step, y, s, color, Cfg.bg);
         }
     }

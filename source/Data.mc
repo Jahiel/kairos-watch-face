@@ -19,6 +19,7 @@ module Data {
     var loc as Array<Double>? = null;
     var om as OpenMeteo.Forecast? = null;
     var omLoaded as Boolean = false;
+    var ring as Float? = null;
 
     function openMeteoChanged() as Void {
         omLoaded = false;
@@ -27,6 +28,7 @@ module Data {
 
     function invalidate() as Void {
         cache = new Array<String?>[Cfg.SLOT_TYPES];
+        ring = null;
     }
 
     function text(type as Number) as String {
@@ -97,10 +99,19 @@ module Data {
         return "";
     }
 
-    // Goal progress 0..1 for the ring option (index into Cfg.RINGS).
-    function ringRatio(ring as Number) as Float {
+    // Goal progress 0..1 for the configured ring, cached until invalidate().
+    function ringRatio() as Float {
+        var r = ring;
+        if (r == null) {
+            r = computeRing(Cfg.ring);
+            ring = r;
+        }
+        return r;
+    }
+
+    function computeRing(kind as Number) as Float {
         var act = ActivityMonitor.getInfo();
-        switch (ring) {
+        switch (kind) {
             case 1:
                 return Fmt.ratio(act.steps, act.stepGoal);
             case 2:
@@ -248,17 +259,21 @@ module Data {
             fix = cc != null ? cc.observationLocationPosition : null;
         }
         var found = fix != null ? fix.toDegrees() : null;
-        if (found != null && (found[0] != 0 || found[1] != 0)) {
-            if (loc == null || loc[0] != found[0] || loc[1] != found[1]) {
-                loc = found;
-                // Persist so sunrise still works after a restart without a fresh fix; written only on change.
-                Storage.setValue("loc", [found[0].toFloat(), found[1].toFloat()]);
-            }
-        } else if (loc == null) {
+        if (loc == null) {
             var stored = Storage.getValue("loc");
             if (stored instanceof Array && stored.size() == 2) {
                 loc = [(stored[0] as Float).toDouble(), (stored[1] as Float).toDouble()];
             }
+        }
+        if (found != null && (found[0] != 0 || found[1] != 0)) {
+            var lat = found[0].toFloat();
+            var lon = found[1].toFloat();
+            var known = loc;
+            // Persisted so sunrise and Open-Meteo work after a restart without a fresh fix; flash write only on change.
+            if (known == null || known[0].toFloat() != lat || known[1].toFloat() != lon) {
+                Storage.setValue("loc", [lat, lon]);
+            }
+            loc = found;
         }
         return loc;
     }

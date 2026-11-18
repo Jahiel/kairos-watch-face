@@ -12,7 +12,7 @@ class Menu extends WatchUi.Menu2 {
         for (var i = 1; i <= Cfg.SLOTS; i++) {
             addList("slot" + i, Opts.slotLabels()[i - 1]);
         }
-        addToggle("largeText", Rez.Strings.LargeText, Cfg.large);
+        addToggle("largeText", Rez.Strings.LargeText, Cfg.flag("largeText", false));
         addToggle("seconds", Rez.Strings.Seconds, Cfg.seconds);
         addToggle("status", Rez.Strings.StatusIcons, Cfg.status);
         addToggle("aodDate", Rez.Strings.AodDate, Cfg.aodDate);
