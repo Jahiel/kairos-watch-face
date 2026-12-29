@@ -131,6 +131,11 @@ iOS cannot sideload, so install through Garmin's beta channel:
 - [ ] Unit tests pass (`scripts/build.sh test fr165`).
 - [ ] Support link points to this repository's issues.
 
+## Notices
+
+- This is an independent project, not affiliated with or endorsed by Garmin. Garmin, Connect IQ, Forerunner, fēnix and the other product names are trademarks of Garmin Ltd. or its subsidiaries.
+- Optional weather data by [Open-Meteo.com](https://open-meteo.com/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its free API is for non-commercial use.
+
 ## License
 
 [MIT](LICENSE)
